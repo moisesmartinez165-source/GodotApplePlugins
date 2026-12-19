@@ -353,6 +353,8 @@ jobs:
         run: |
           set -euo pipefail
 
+          defaults write com.apple.dt.Xcode IDESkipMacroFingerprintValidation -bool YES
+          defaults write com.apple.dt.Xcode IDESkipPackagePluginFingerprintValidatation -bool YES
           make split-build DESTINATIONS="generic/platform=iOS generic/platform=iOS\ Simulator platform=macOS,arch=arm64"
 
           # Keep Xcode native on Apple silicon. SwiftGodot's prebuilt macro
