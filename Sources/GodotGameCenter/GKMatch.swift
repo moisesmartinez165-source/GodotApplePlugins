@@ -20,6 +20,8 @@ import GameKit
 class GKMatch: RefCounted, @unchecked Sendable {
     var gkmatch = GameKit.GKMatch()
     var delegate: Proxy?
+    // STATIC KNUCKLE: every live match stays here until disconnect(), so it is never freed mid-game
+    nonisolated(unsafe) static var keepAlive: [ObjectIdentifier: GKMatch] = [:]
 
     private static func foundationNumberToVariant(_ number: NSNumber) -> Variant {
         if CFGetTypeID(number) == CFBooleanGetTypeID() {
@@ -125,6 +127,7 @@ class GKMatch: RefCounted, @unchecked Sendable {
         // This is just so the proxy is not deallocated right away
         self.delegate =  Proxy(self)
         gkmatch.delegate = self.delegate
+        GKMatch.keepAlive[ObjectIdentifier(self)] = self
     }
 
     class Proxy: NSObject, GKMatchDelegate {
@@ -278,6 +281,7 @@ class GKMatch: RefCounted, @unchecked Sendable {
     @Callable
     func disconnect() {
         gkmatch.disconnect()
+        GKMatch.keepAlive.removeValue(forKey: ObjectIdentifier(self))
     }
 
     @Callable
