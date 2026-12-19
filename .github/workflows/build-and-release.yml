@@ -9,9 +9,7 @@ permissions:
 jobs:
   generate-split-stub-sources:
     if: github.ref == 'refs/heads/main'
-    runs-on:
-      - self-hosted
-      - macos
+    runs-on: macos-15
     env:
       GIT_CONFIG_NOSYSTEM: 1
       GIT_TERMINAL_PROMPT: 0
@@ -267,9 +265,7 @@ jobs:
       - build-stub-linux-arm64
       - build-stub-windows-x64
       - build-stub-windows-arm64
-    runs-on:
-      - self-hosted
-      - macos
+    runs-on: macos-15
     timeout-minutes: 120
     permissions:
       contents: write
